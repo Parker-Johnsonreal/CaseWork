@@ -6,7 +6,8 @@
   "scripts": {
     "wdio": "wdio run ./wdio.conf.js",
     "test": "wdio run ./wdio.conf.js",
-    "test:clients": "wdio run ./wdio.conf.js --spec ./test/specs/clients.sort.e2e.js"
+    "test:clients": "wdio run ./wdio.conf.js --spec ./test/specs/clients.sort.e2e.js",
+    "test:insights": "wdio run ./wdio.conf.js --spec ./test/specs/quickInsights.e2e.js"
   },
   "devDependencies": {
     "@wdio/cli": "^9.0.0",
