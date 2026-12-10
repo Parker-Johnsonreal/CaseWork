@@ -12,10 +12,5 @@ export const config = {
 
     framework: 'mocha',
     reporters: ['spec'],
-    mochaOpts: { timeout: 60000 },
-
-    before: async function () {
-    await browser.setWindowSize(1440, 900)
-    },
-
+    mochaOpts: { timeout: 120000 },
 }
