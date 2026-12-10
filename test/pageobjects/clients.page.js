@@ -1,86 +1,89 @@
-import Page from './page.js';
-
-const COLUMN_INDEX = {
-    'Name': 1,
-    'Address': 2,
-    'Active Case Count': 3
-}
+import Page from './caseWorkHomePage.js'
 
 class ClientsPage extends Page {
 
-    get columnHeaders() {
+    get headers() {
         return $$('[role="columnheader"]')
     }
-
-    get rows() {
-
-        return $$('[role="grid"] [role="row"]:not(:first-child)')
+    
+    get nameHeader() {
+        return this.headers[0]
     }
-
+    get addressHeader() {
+        return this.headers[1]
+    }
+    get activeCaseCountHeader() {
+        return this.headers[2]
+    }
+    get nameHeaderButton() {
+        return this.nameHeader.$('[role="button"]')
+    }
+    get addressHeaderButton() {
+        return this.addressHeader.$('[role="button"]')
+    }
+    get activeCaseCountHeaderButton() {
+        return this.activeCaseCountHeader.$('[role="button"]')
+    }
+    get nameCells() {
+        return $$('[role="gridcell"] span[title]')
+    }
+    get addressCells() {
+        return $$('[role="row"] > [role="gridcell"]:nth-child(3)')
+    }
+    get activeCaseCountCells() {
+        return $$('[role="row"] > [role="gridcell"]:nth-child(4)')
+    }
 
     open() {
         return super.open('account/clientsParties')
     }
 
     async waitForRows() {
-        await browser.waitUntil(
-            async () => (await this.rows.length) > 0,
-            { timeout: 15000, timeoutMsg: 'Client rows never loaded' }
-        )
+        await this.nameCells[0].waitForDisplayed()
     }
 
-    async getHeader(columnName) {
-        for (const header of await this.columnHeaders) {
-            if ((await header.getText()).trim() === columnName) {
-                return header
-            }
+    async getNames() {
+    const names = []
+        for (const cell of await this.nameCells) {
+            const name = await cell.getAttribute('title')
+            names.push(name)
         }
-        throw new Error(`Column header "${columnName}" not found`)
+        return names
     }
 
-
-    async getSortState(columnName) {
-        const header = await this.getHeader(columnName)
-        return header.getAttribute('aria-sort')
+    async getStreetFromCell(cell) {
+    const allText = await cell.getProperty('innerText')
+    const lines = allText.split('\n')
+    const firstLine = lines[0]
+    const street = firstLine.trim()
+    return street
     }
 
-    async sortBy(columnName, direction) {
-        for (let clicks = 0; clicks < 3; clicks++) {
-            if (await this.getSortState(columnName) === direction) {
-                return;
+    async getStreets() {
+    const streets = []
+    const cells = await this.addressCells
+        for (const cell of cells) {
+
+    const street = await this.getStreetFromCell(cell)
+    const hasStreet = street !== ''
+        if (hasStreet) {
+                streets.push(street)
             }
-            const header = await this.getHeader(columnName)
-            await header.$('[role="button"]').click()
-        }
-        throw new Error(`Could not sort "${columnName}" ${direction}`)
-    }
-
-
-    async getColumnValues(columnName) {
-        const index = COLUMN_INDEX[columnName]
-        const values = []
-        for (const row of await this.rows) {
-            const cell = (await row.$$('[role="gridcell"]'))[index]
-            if (columnName === 'Name') {
-
-                values.push(await cell.$('span[title]').getAttribute('title'))
-            } else {
-                values.push((await cell.getText()).trim())
-            }
-        }
-        return values
-    }
-
-    async getAddressStreetLines() {
-        const index = COLUMN_INDEX['Address']
-        const streets = [];
-        for (const row of await this.rows) {
-            const cell = (await row.$$('[role="gridcell"]'))[index]
-            const text = await cell.getProperty('innerText')
-            streets.push(text.split('\n')[0].trim())
         }
         return streets
     }
+
+    async getActiveCaseCounts() {
+    const counts = []
+        for (const cell of await this.activeCaseCountCells) {
+
+        const countText = await cell.getText()
+        const count = Number(countText)
+            counts.push(count)
+        }
+        return counts
+    }
+
 }
 
 export default new ClientsPage()

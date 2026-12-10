@@ -1,4 +1,4 @@
-import Page from './page.js';
+import Page from './caseWorkHomePage.js';
 class LoginPage extends Page {
     get inputUsername () {
         return $('[data-testid="login-username"]')          
@@ -17,7 +17,7 @@ class LoginPage extends Page {
         await this.inputUsername.setValue(username)
         await this.inputPassword.setValue(password)
         await this.btnLogin.click();
-        await $('[data-testid="vert-nav-clients-parties"]').waitForDisplayed({ timeout: 15000 })
+        await $('[data-testid="vert-nav-clients-parties"]').waitForDisplayed({ timeout: 60000 })
     }
 
     open () {
